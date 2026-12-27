@@ -57,3 +57,15 @@ class Paires:
 
     def lot(self, taille):
         return self.prendre(torch.randint(len(self), (taille,), device=self.use.device))
+
+
+def _user_avec(arg):
+    img, classe, boite, niveaux, graine = arg
+    return appliquer_usure(img, masque_panneau(classe, boite), niveaux, graine)
+
+
+def simuler(x, y, boites, niveaux, graine):
+    """Use les panneaux avec des niveaux imposés ; changer la graine change le hasard."""
+    args = ((x[i], y[i], boites[i], niveaux[i], graine * 10_000_000 + i) for i in range(len(x)))
+    with Pool(os.cpu_count()) as p:
+        return np.stack(list(p.imap(_user_avec, args, chunksize=64)))

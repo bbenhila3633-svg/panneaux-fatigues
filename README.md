@@ -14,7 +14,8 @@ usés à partir de vraies photos, pour aider les conducteurs à s'entraîner à 
 - [x] Simulation paramétrée de l'usure
 - [x] Code du CGAN, de la diffusion et du modèle hybride
 - [ ] Entraînement sur GPU
-- [ ] Évaluation et comparaison
+- [x] Code de l'évaluation
+- [ ] Résultats et comparaison
 - [ ] Quiz de démonstration
 - [ ] Rapport
 
@@ -49,9 +50,25 @@ python -m pytest -q
 
 ## Entraînement
 
-[Ouvrir le notebook dans Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/entrainement.ipynb),
-choisir un GPU T4, puis « Tout exécuter ». Les choix techniques sont expliqués dans
-[docs/methode.md](docs/methode.md).
+Le notebook [entrainement.ipynb](notebooks/entrainement.ipynb) entraîne les modèles sur un GPU
+Tesla T4 ([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/entrainement.ipynb)).
+Les choix techniques sont expliqués dans [docs/methode.md](docs/methode.md).
+
+## Évaluation
+
+Le notebook [evaluation.ipynb](notebooks/evaluation.ipynb) compare les trois modèles
+([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/evaluation.ipynb)).
+Les réglages sont choisis sur la validation ; le test ne sert qu'aux résultats finaux.
+
+| Mesure | Question |
+|---|---|
+| FID, KID | Les images ressemblent-elles à l'usure de référence ? |
+| Classe reconnue | Le panneau garde-t-il son sens ? |
+| Erreur sur les niveaux | L'usure demandée est-elle respectée ? |
+| Diversité | Deux tirages donnent-ils deux usures différentes ? |
+| Fond modifié | Le modèle touche-t-il à ce qui n'est pas le panneau ? |
+| Temps par image | Quel est le coût de chaque modèle ? |
+| Utilité | Un classifieur entraîné avec ces images reconnaît-il mieux les panneaux usés ? |
 
 ## Auteurs
 
