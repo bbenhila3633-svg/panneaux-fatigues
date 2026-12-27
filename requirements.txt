@@ -1,0 +1,7 @@
+numpy
+pillow
+scipy
+matplotlib
+torch
+torchvision
+pytest
