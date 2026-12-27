@@ -18,11 +18,11 @@ CANAUX_BRUIT = 4
 
 
 def _groupes(c):
-    return nn.GroupNorm(math.gcd(32, c), c)
+    return nn.GroupNorm(8, c)  # « base » doit donc être un multiple de 8
 
 
 def encoder_temps(t, dim):
-    """Encodage sinusoïdal d'un temps continu entre 0 et 1."""
+    """Encodage sinusoïdal du temps t / T, entre 0 et 1."""
     f = torch.exp(-math.log(10_000) * torch.arange(dim // 2, device=t.device) / (dim // 2))
     a = 1000 * t[:, None] * f
     return torch.cat([a.sin(), a.cos()], 1)
@@ -135,7 +135,7 @@ class Generateur(nn.Module):
     Il prédit une *modification* du panneau propre : au départ, il ne change rien.
     """
 
-    def __init__(self, base=48):
+    def __init__(self, base=32):
         super().__init__()
         self.unet = UNet(3 + CANAUX_BRUIT, base)
 

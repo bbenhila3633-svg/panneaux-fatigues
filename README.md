@@ -12,7 +12,8 @@ usés à partir de vraies photos, pour aider les conducteurs à s'entraîner à 
 
 - [x] Préparation des données GTSRB
 - [x] Simulation paramétrée de l'usure
-- [ ] CGAN, diffusion et modèle hybride
+- [x] Code du CGAN, de la diffusion et du modèle hybride
+- [ ] Entraînement sur GPU
 - [ ] Évaluation et comparaison
 - [ ] Quiz de démonstration
 - [ ] Rapport
@@ -45,6 +46,12 @@ python scripts/preparer_donnees.py   # télécharge environ 350 Mo
 python scripts/figures_donnees.py
 python -m pytest -q
 ```
+
+## Entraînement
+
+[Ouvrir le notebook dans Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/entrainement.ipynb),
+choisir un GPU T4, puis « Tout exécuter ». Les choix techniques sont expliqués dans
+[docs/methode.md](docs/methode.md).
 
 ## Auteurs
 
