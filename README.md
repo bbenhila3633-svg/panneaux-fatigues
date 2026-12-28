@@ -101,6 +101,14 @@ Tableaux complets, limites et critères : [docs/resultats.md](docs/resultats.md)
 Le notebook [ablation.ipynb](notebooks/ablation.ipynb) mesure l'effet de nos choix techniques
 ([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/ablation.ipynb)).
 
+## Quiz
+
+`quiz/modele.html` et `scripts/creer_quiz.py` produisent une page autonome, utilisable sans connexion :
+10 panneaux de plus en plus usés, générés par le modèle hybride. Le notebook
+[quiz.ipynb](notebooks/quiz.ipynb) la crée
+([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/quiz.ipynb)).
+Les réponses s'exportent en CSV, sans nom ni donnée personnelle.
+
 ## Auteurs
 
 Ouassim Derja et Badreddine Benhila

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panneaux fatigués : le quiz</title><style>
+:root{color-scheme:light;--sol:#e7e8e4;--carte:#fbfbf8;--encre:#17191c;--discret:#565b61;--trait:#c5c8c3;--bleu:#0b4da2;--juste:#1c7038;--faux:#b3231a;--jaune:#f3bd1b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--sol);color:var(--encre);font:17px/1.45 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:clamp(16px,3vw,32px)}
+[hidden]{display:none!important}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(20px,3vw,26px);line-height:1.2;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 14px;max-width:62ch}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.action{background:var(--bleu);color:#fff;border:0;border-radius:10px;padding:14px 26px;font-size:19px}
+.action:hover{background:#083c80}
+.lien{background:none;border:0;padding:6px 0;text-decoration:underline;color:var(--discret);font-size:15px}
+.petit{font-size:15px;color:var(--discret)}
+/* La ligne centrale de la route sert de barre de progression. */
+.route{display:flex;gap:10px;background:#3a3e43;border-radius:8px;padding:11px 14px;margin:0 0 22px;list-style:none}
+.route li{flex:1;height:7px;border-radius:2px;background:#7b8086}
+.route li.ici{background:#fff}.route li.juste{background:#57c27a}.route li.faux{background:#ff8177}
+.jeu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:start}
+.photo{display:block;width:100%;aspect-ratio:1;border-radius:14px;background:#cfd1cc;border:6px solid #fff}
+.usure{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--discret)}
+.usure span[aria-hidden]{display:flex;gap:4px}.usure i{width:24px;height:9px;border-radius:2px;background:#c4c6c1}.usure i.oui{background:#9a5a22}
+.choix{display:grid;gap:10px;margin:0 0 16px}
+.choix button{display:flex;gap:14px;align-items:center;text-align:left;min-height:58px;padding:10px 16px;background:var(--carte);border:2px solid var(--trait);border-radius:10px;font-size:18px;line-height:1.25}
+.choix button:not(:disabled):hover{border-color:var(--bleu)}
+.choix button:disabled{cursor:default;color:var(--discret)}
+.choix kbd{font:inherit;font-size:15px;color:var(--discret);min-width:1ch}
+.choix .juste{border-color:var(--juste);background:#e4f2e7;color:var(--encre)!important}.choix .faux{border-color:var(--faux);background:#fae6e3;color:var(--encre)!important}
+.choix em{margin-left:auto;font-style:normal;font-size:15px}
+.retour{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;margin:0 0 16px}
+.retour img{width:84px;border-radius:8px;display:block}.retour p{margin:0}
+.bande{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 8px;max-width:640px}
+.bande img{width:100%;border-radius:8px;display:block}.bande figure{margin:0;font-size:14px;color:var(--discret);text-align:center}
+table{border-collapse:collapse;width:100%;max-width:480px;margin:0 0 20px}td,th{padding:9px 4px;border-bottom:1px solid var(--trait);text-align:left;font-weight:400}th{color:var(--discret);font-size:15px}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pied{margin-top:28px;padding-top:14px;border-top:1px solid var(--trait)}
+@media(max-width:680px){.jeu{grid-template-columns:1fr}.photo{max-width:320px;margin:0 auto}.usure{justify-content:center}.route{gap:6px}.bande{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body><main>
+<section id="accueil"><h1>Panneaux fatigués</h1>
+<p>Le soleil, la rouille et la poussière effacent les panneaux. Jusqu'où les reconnaissez-vous&nbsp;?</p>
+<div class="bande" id="bande"></div>
+<p class="petit" id="legende"></p>
+<p>10 panneaux, de plus en plus usés. Choisissez la bonne signification, sans vous presser.</p>
+<button class="action" id="commencer">Commencer</button></section>
+<section id="partie" hidden><ol class="route" id="route"></ol><div class="jeu">
+<div><img class="photo" id="photo" alt="Panneau usé à reconnaître"><div class="usure"><span id="niveau"></span><span aria-hidden="true" id="jauge"></span></div></div>
+<div><h2 id="question" tabindex="-1">Que signifie ce panneau&nbsp;?</h2><div class="choix" id="choix"></div>
+<div id="retour" aria-live="polite"></div><button class="action" id="suite" hidden>Panneau suivant</button></div></div></section>
+<section id="fin" hidden><h1 id="score" tabindex="-1"></h1><p id="bilan"></p>
+<table><thead><tr><th>Usure</th><th>Panneaux reconnus</th></tr></thead><tbody id="detail"></tbody></table>
+<button class="action" id="encore">Rejouer</button></section>
+<div class="pied petit"><p id="source"></p><button class="lien" id="export" hidden></button></div>
+</main><script>
+const D=__DONNEES__;
+const $=i=>document.getElementById(i),K='panneaux-fatigues-quiz-v1',NIV=['très légère','légère','moyenne','forte','très forte'];
+const melange=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let parties=[];try{parties=JSON.parse(localStorage.getItem(K))||[]}catch(_){}
+let Q,q,rep,t0,fini;
+const voir=s=>['accueil','partie','fin'].forEach(x=>$(x).hidden=x!==s);
+function accueil(){const p=D.panneaux[D.vitrine];$('bande').replaceChildren(...p.images.map((b,i)=>{const f=document.createElement('figure'),m=new Image();m.src=b;m.alt=i?`Usure ${NIV[i-1]}`:'Panneau propre';f.append(m,i?String(i):'neuf');return f}));$('legende').textContent=`« ${D.noms[p.classe]} », du panneau neuf à l'usure la plus forte.`;$('source').textContent=D.source;lienExport()}
+function commencer(){const vus=new Set();Q=[];for(let n=1;n<=5;n++)for(let k=0;k<2;k++){const p=melange(D.panneaux.filter(p=>!vus.has(p.classe)))[0];vus.add(p.classe);Q.push({p,n,choix:melange([p.classe,...melange(D.voisins[p.classe]).slice(0,3)])})}
+q=0;rep=[];voir('partie');question()}
+function question(){const {p,n,choix}=Q[q];fini=false;$('route').replaceChildren(...Q.map((_,i)=>{const l=document.createElement('li');l.className=i<q?(rep[i].juste?'juste':'faux'):i===q?'ici':'';if(i===q)l.setAttribute('aria-current','step');return l}));
+$('route').setAttribute('aria-label',`Panneau ${q+1} sur 10`);$('photo').src=p.images[n];$('niveau').textContent=`Panneau ${q+1}/10, usure ${NIV[n-1]}`;
+$('jauge').innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=n?'oui':''}"></i>`).join('');$('retour').replaceChildren();$('suite').hidden=true;
+$('choix').replaceChildren(...choix.map((c,i)=>{const b=document.createElement('button'),k=document.createElement('kbd'),s=document.createElement('span');k.textContent=i+1;s.textContent=D.noms[c];b.append(k,s);b.dataset.c=c;b.onclick=()=>repondre(c);return b}));$('question').focus({preventScroll:true});t0=performance.now()}
+function repondre(c){if(fini)return;fini=true;const {p,n}=Q[q],juste=c===p.classe;rep.push({classe:p.classe,niveau:n,reponse:c,juste,secondes:+((performance.now()-t0)/1000).toFixed(2)});
+for(const b of $('choix').children){b.disabled=true;const v=+b.dataset.c;if(v===p.classe||v===c){b.className=v===p.classe?'juste':'faux';const e=document.createElement('em');e.textContent=v===p.classe?'Bonne réponse':'Votre réponse';b.append(e)}}
+$('route').children[q].className=juste?'juste':'faux';
+const r=document.createElement('div'),m=new Image(),t=document.createElement('p');r.className='retour';m.src=p.images[0];m.alt='Le même panneau, propre';t.textContent=(juste?'Bien vu. ':'Raté. ')+'Voici le même panneau avant l\'usure.';r.append(m,t);$('retour').replaceChildren(r);
+$('suite').textContent=q<9?'Panneau suivant':'Voir le résultat';$('suite').hidden=false;$('suite').focus({preventScroll:true})}
+function suite(){if(++q<10)question();else fin()}
+function fin(){const n=rep.filter(r=>r.juste).length;parties.push({date:new Date().toISOString().slice(0,10),source:D.id,reponses:rep});try{localStorage.setItem(K,JSON.stringify(parties))}catch(_){}
+$('score').textContent=`${n} panneau${n>1?'x':''} reconnu${n>1?'s':''} sur 10`;const rate=rep.find(r=>!r.juste);
+$('bilan').textContent=rate?`Première erreur avec une usure ${NIV[rate.niveau-1]} : « ${D.noms[rate.classe]} ».`:'Aucune erreur, même avec l\'usure la plus forte.';
+$('detail').innerHTML=NIV.map((x,i)=>`<tr><td>${x[0].toUpperCase()+x.slice(1)}</td><td>${rep.filter(r=>r.niveau===i+1&&r.juste).length} sur 2</td></tr>`).join('');lienExport();voir('fin');$('score').focus({preventScroll:true});scrollTo(0,0)}
+function lienExport(){$('export').hidden=!parties.length;$('export').textContent=`Exporter les réponses (${parties.length} partie${parties.length>1?'s':''}, CSV)`}
+$('export').onclick=()=>{const l=['participant,date,source,question,niveau,classe,reponse,juste,secondes'];parties.forEach((p,i)=>p.reponses.forEach((r,j)=>l.push([i+1,p.date,p.source,j+1,r.niveau,r.classe,r.reponse,+r.juste,r.secondes].join())));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([l.join('\n')],{type:'text/csv'}));a.download='quiz_reponses.csv';a.click()};
+$('commencer').onclick=$('encore').onclick=commencer;$('suite').onclick=suite;
+addEventListener('keydown',e=>{if($('partie').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const b=$('choix').children[+e.key-1];if(b&&!fini)b.click()});
+accueil();
+</script></body></html>
