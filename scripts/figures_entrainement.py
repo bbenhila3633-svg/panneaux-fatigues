@@ -67,7 +67,7 @@ def main():
            "Erreur quadratique de la diffusion (échelle logarithmique)")
     ax.set_yscale("log")
     ax.set_yticks([0.01, 0.02, 0.05, 0.1, 0.2])
-    ax.set_ylim(0.007, 0.25)
+    ax.set_ylim(0.005, 0.25)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
     ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: ""))
     ax.tick_params(which="minor", length=0)

@@ -16,7 +16,7 @@ Les objectifs, les exigences et le calendrier sont dans le
 - [x] Préparation des données GTSRB
 - [x] Simulation paramétrée de l'usure
 - [x] Code du CGAN, de la diffusion et du modèle hybride
-- [ ] Entraînement sur GPU (en cours : CGAN 14 173 itérations, diffusion 16 499 sur 40 000)
+- [ ] Entraînement sur GPU (en cours : CGAN 14 173 itérations, diffusion 32 795 sur 40 000)
 - [x] Code de l'évaluation
 - [ ] Résultats et comparaison
 - [ ] Quiz de démonstration
@@ -57,7 +57,7 @@ Le notebook [entrainement.ipynb](notebooks/entrainement.ipynb) entraîne les mod
 Tesla T4 ([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/entrainement.ipynb)).
 Les choix techniques sont expliqués dans [docs/methode.md](docs/methode.md).
 
-Courbes de la première session (journaux dans `resultats/entrainement/`, tracés par
+Courbes d'apprentissage (journaux dans `resultats/entrainement/`, tracés par
 `scripts/figures_entrainement.py`) :
 
 ![Courbes du CGAN](figures/courbes_cgan.png)
