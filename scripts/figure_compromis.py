@@ -26,20 +26,20 @@ def main():
         if l["pas"] not in meilleurs or f < meilleurs[l["pas"]][1]:
             meilleurs[l["pas"]] = (t, f, l)
     series = (("CGAN", VERT, pts("cgan"), (10, 0), "left"),
-              ("Diffusion", ORANGE, pts("diffusion"), (0, 9), "left"),
-              ("Hybride", BLEU, sorted(meilleurs.values(), key=lambda p: p[0]), (0, -16), "right"))
+              ("Diffusion", ORANGE, pts("diffusion"), (0, 9), "center"),
+              ("Hybride", BLEU, sorted(meilleurs.values(), key=lambda p: p[0]), (0, -19), "center"))
     for nom, couleur, p, decalage, ha in series:
         ax.plot([a for a, *_ in p], [b for _, b, _ in p], "-o", color=couleur, lw=2, ms=8,
                 markeredgecolor="white", markeredgewidth=1.5, zorder=3)
         for t, f, l in p:
-            texte = nom if nom == "CGAN" else f"{l['pas']} étapes"
+            texte = nom if nom == "CGAN" else l["pas"]
             ax.annotate(texte, (t, f), xytext=decalage, textcoords="offset points", ha=ha,
                         va="center" if nom == "CGAN" else "bottom", fontsize=9,
                         color=ENCRE, fontweight="bold" if nom == "CGAN" else "normal")
         if nom != "CGAN":
             t, f, _ = p[0]
-            ax.annotate(nom, (t, f), xytext=(-9, 0) if nom == "Hybride" else (0, 23), textcoords="offset points",
-                        ha="right" if nom == "Hybride" else "left", va="center", fontsize=10, fontweight="bold", color=ENCRE)
+            ax.annotate(nom, (t, f), xytext=(-9, 0) if nom == "Hybride" else (0, 28), textcoords="offset points",
+                        ha="right" if nom == "Hybride" else "center", va="center", fontsize=10, fontweight="bold", color=ENCRE)
     ax.axhline(plancher, color=DISCRET, lw=1, ls=(0, (4, 4)))
     ax.text(0.8, plancher - .25, "Simulateur : meilleur score possible", fontsize=9, color=DISCRET, va="top")
     ax.set_xscale("log")
@@ -47,7 +47,7 @@ def main():
     ax.set_ylim(0, 17.5)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
     ax.set_xlabel("Temps par image, en millisecondes (échelle logarithmique)", color=DISCRET)
-    ax.set_title("FID sur la validation (plus bas = plus réaliste)", loc="left", fontsize=10.5, color=ENCRE)
+    ax.set_title("FID sur la validation, plus bas = plus réaliste (chiffres : nombre d'étapes)", loc="left", fontsize=10.5, color=ENCRE)
     ax.grid(axis="y", color="#e1e0d9", lw=.8)
     ax.set_axisbelow(True)
     ax.tick_params(length=0, colors=DISCRET, which="both")

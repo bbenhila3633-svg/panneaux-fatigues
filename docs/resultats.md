@@ -1,0 +1,70 @@
+# Résultats
+
+Réglages choisis sur la validation (règle dans `scripts/choisir_reglages.py`), puis mesures sur le
+test de GTSRB (12 630 images), avec trois tirages par modèle. GPU : NVIDIA L4.
+
+## Qualité des images
+
+| Modèle | FID | KID x 1000 | Classe reconnue | Erreur niveaux | Diversité | Fond modifié | Temps par image |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Panneau laissé propre | 40,21 | 22,30 | 99,3 % | 0,247 | 0 | 0 | |
+| CGAN | 12,00 ± 0,03 | 4,67 ± 0,03 | 97,8 % | 0,040 | 3,50 | 0,30 | **1 ms** |
+| Diffusion, 50 étapes | 3,83 ± 0,03 | 0,92 ± 0,01 | 98,3 % | 0,037 | 3,66 | 0,10 | 104 ms |
+| Hybride, 15 étapes, force 0,3 | 3,84 ± 0,03 | 0,86 ± 0,01 | 98,3 % | 0,034 | 3,29 | 0,08 | 32 ms |
+| Simulateur (référence) | 1,91 | -0,04 | 98,0 % | 0,035 | 3,86 | 0 | |
+
+FID, KID, erreur et fond modifié : plus bas = mieux. Diversité et fond modifié sont des écarts moyens
+de pixels, en pourcentage. ± : écart-type sur trois tirages.
+
+![Comparaison des modèles](../figures/comparaison.png)
+![Qualité et temps de calcul](../figures/compromis.png)
+
+**Lecture**
+
+- L'hybride a le même FID que la diffusion (3,84 contre 3,83), avec 3,2 fois moins de temps.
+- Il est nettement plus réaliste que le CGAN (12,00), mais environ 32 fois plus lent.
+- Sa diversité est un peu plus faible que celle de la diffusion : il garde une partie du brouillon du CGAN.
+- Sur la validation, une diffusion à 100 étapes descend un peu plus bas que l'hybride (5,73 contre
+  6,01), pour un temps 6,5 fois plus long.
+
+## Utilité pour reconnaître les panneaux usés
+
+Même classifieur, même nombre d'images et d'itérations ; seule change la source des panneaux usés
+ajoutés à l'entraînement. Trois entraînements par ligne.
+
+| Panneaux usés ajoutés | Usure simulée | Usure réelle (43 panneaux) | Confiance, usure réelle |
+|---|---:|---:|---:|
+| Aucun | 89,4 ± 0,4 % | **95,2 ± 1,0 %** | 85,9 ± 1,3 % |
+| Simulateur | 97,2 ± 0,3 % | 93,7 ± 1,3 % | 87,3 ± 1,3 % |
+| CGAN | 97,3 ± 0,2 % | 93,9 ± 3,2 % | 87,2 ± 1,9 % |
+| Diffusion | 97,2 ± 0,1 % | 94,9 ± 2,2 % | 87,9 ± 2,5 % |
+| Hybride | 97,2 ± 0,1 % | 94,3 ± 0,7 % | 88,1 ± 1,0 % |
+
+![Utilité des images générées](../figures/utilite.png)
+
+**Lecture**
+
+- **Usure simulée :** gain net d'environ 8 points, le même avec le simulateur qu'avec les modèles.
+- **Usure réelle : aucun gain démontré.** Les taux sont même un peu plus bas qu'avec des panneaux
+  propres. Avec 43 panneaux, un seul panneau pèse 2,3 points, et les entraînements varient d'autant.
+- La confiance dans la bonne classe monte d'un à deux points, mais trois entraînements ne suffisent
+  pas pour l'affirmer. Cette mesure ne remplace pas le critère fixé, qui est le taux de reconnaissance.
+
+**Explications possibles, non vérifiées :** le classifieur sans panneaux usés est déjà à 95 % ; et beaucoup
+de ces panneaux portent des autocollants ou des graffitis, que le simulateur ne reproduit pas.
+
+## Critères fixés le 28 décembre, avant tout résultat
+
+| Critère | Cible | Résultat | Atteint |
+|---|---|---|:---:|
+| Réalisme | FID et KID meilleurs que le panneau propre | 3,84 contre 40,21 ; 0,86 contre 22,30 | Oui |
+| Réalisme de l'hybride | FID au plus 10 % au-dessus de la diffusion | + 0,4 % | Oui |
+| Sens conservé | Au plus 5 points sous l'usure simulée | 98,3 % contre 98,0 % | Oui |
+| Contrôle | Au plus 1,5 fois l'erreur de l'usure simulée | 0,99 fois | Oui |
+| Diversité | Au moins la moitié de l'usure simulée | 85 % | Oui |
+| Vitesse | Au moins 2 fois plus rapide que la diffusion | 3,2 fois | Oui |
+| Utilité | Gain sur les vrais panneaux usés | 94,3 % contre 95,2 % | **Non** |
+
+**Réponse à la question de recherche :** oui, l'hybride est aussi réaliste que la diffusion seule à 50
+étapes, pour un temps environ trois fois plus court. Le réalisme est mesuré par rapport à l'usure
+*simulée* ; ces résultats ne prouvent pas que les images ressemblent à de l'usure réelle.

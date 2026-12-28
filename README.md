@@ -17,8 +17,7 @@ Les objectifs, les exigences et le calendrier sont dans le
 - [x] Simulation paramétrée de l'usure
 - [x] Code du CGAN, de la diffusion et du modèle hybride
 - [x] Entraînement sur GPU (CGAN : 36 019 itérations, diffusion : 40 000)
-- [x] Code de l'évaluation
-- [ ] Résultats et comparaison
+- [x] Évaluation et comparaison
 - [ ] Quiz de démonstration
 - [ ] Rapport
 
@@ -80,20 +79,23 @@ Les réglages sont choisis sur la validation ; le test ne sert qu'aux résultats
 | Temps par image | Quel est le coût de chaque modèle ? |
 | Utilité | Un classifieur entraîné avec ces images reconnaît-il mieux les panneaux usés ? |
 
-### Premiers résultats, sur la validation
+## Résultats sur le test
 
 | Modèle | FID | Classe reconnue | Temps par image |
 |---|---:|---:|---:|
-| Panneau laissé propre | 43,6 | 99,8 % | |
-| CGAN | 15,6 | 98,6 % | 1 ms |
-| Diffusion, 50 étapes | 6,2 | 99,0 % | 104 ms |
-| Hybride, 15 étapes | 6,1 | 98,8 % | 32 ms |
-| Simulateur (meilleur score possible) | 4,1 | 98,7 % | |
+| Panneau laissé propre | 40,2 | 99,3 % | |
+| CGAN | 12,0 | 97,8 % | 1 ms |
+| Diffusion, 50 étapes | 3,83 | 98,3 % | 104 ms |
+| **Hybride, 15 étapes** | **3,84** | 98,3 % | **32 ms** |
+| Simulateur (référence) | 1,9 | 98,0 % | |
 
-L'hybride atteint le FID de la diffusion en environ trois fois moins de temps. Ces chiffres viennent
-d'un seul tirage et ont servi à choisir les réglages : les résultats finaux seront ceux du test.
+![Comparaison des modèles](figures/comparaison.png)
 
-![Qualité et temps de calcul](figures/compromis.png)
+- **L'hybride est aussi réaliste que la diffusion, en environ trois fois moins de temps.**
+- Entraîner un classifieur avec ces images améliore la reconnaissance de l'usure simulée (de 89 à 97 %),
+  mais **aucun gain n'est démontré sur 43 panneaux réellement usés**.
+
+Tableaux complets, limites et critères : [docs/resultats.md](docs/resultats.md).
 
 ## Auteurs
 
