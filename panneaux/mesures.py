@@ -1,5 +1,32 @@
 """Mesures de qualité : FID et KID."""
+import csv
+from pathlib import Path
+
 import torch
+
+
+class Tableau:
+    """Résultats écrits ligne par ligne : une coupure ne fait perdre que la mesure en cours."""
+
+    def __init__(self, fichier):
+        self.fichier, self.lignes = Path(fichier), []
+        if self.fichier.exists():
+            with open(self.fichier) as f:
+                self.lignes = list(csv.DictReader(f))
+            print(f"Reprise de {self.fichier} : {len(self.lignes)} lignes", flush=True)
+
+    def contient(self, **valeurs):
+        return any(all(l[c] == str(v) for c, v in valeurs.items()) for l in self.lignes)
+
+    def ajouter(self, ligne):
+        nouveau = not self.fichier.exists()
+        with open(self.fichier, "a", newline="") as f:
+            w = csv.DictWriter(f, ligne)
+            if nouveau:
+                w.writeheader()
+            w.writerow(ligne)
+        self.lignes.append({c: str(v) for c, v in ligne.items()})
+        print(ligne, flush=True)
 
 
 def _stats(f):

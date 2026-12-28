@@ -7,9 +7,10 @@
 
 Repères : « simulateur » rejoue l'usure de référence avec un autre hasard (meilleur score
 possible) ; « propre » laisse le panneau intact (ce qu'il faut battre).
+
+Relancer la même commande reprend après la dernière mesure terminée.
 """
 import argparse
-import csv
 import sys
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from torchvision.utils import save_image
 from panneaux.donnees import masque_panneau
 from panneaux.generation import Modeles
 from panneaux.juges import juges, predire
-from panneaux.mesures import Inception, fid, kid
+from panneaux.mesures import Inception, Tableau, fid, kid
 from panneaux.paires import fabriquer, simuler
 from panneaux.usure import tirer_niveaux
 
@@ -46,6 +47,26 @@ def preparer(donnees, partie, limite):
                 sim=vers_torch(simuler(x, y, b, niveaux, 102)),
                 masque=torch.from_numpy(np.stack([masque_panneau(c, k) for c, k in zip(y, b)])),
                 jx=jx, jy=jy, jb=jb)
+
+
+def exemples(d, nombre=12):
+    """Panneaux clairs, usés et de classes différentes, pour illustrer les résultats."""
+    clair = d["x"][:, :, 16:48, 16:48].float().mean(1).flatten(1).quantile(0.95, dim=1) > 120
+    choix, vues = [], set()
+    for i in torch.nonzero(clair & (d["n"].sum(1) > 0.7)).flatten().tolist():
+        if int(d["y"][i]) not in vues:
+            vues.add(int(d["y"][i]))
+            choix.append(i)
+    return torch.tensor((choix or [0])[:nombre])
+
+
+def lire_essais(texte):
+    """« diffusion:100,hybride:15:0.1 » -> liste de (méthode, réglages)."""
+    essais = []
+    for e in texte.split(","):
+        m, *r = e.split(":")
+        essais.append((m, {k: f(v) for (k, f), v in zip((("pas", int), ("force", float)), r)}))
+    return essais
 
 
 def mesurer(d, image, autre, js, inception, f_ref):
@@ -73,6 +94,8 @@ def main():
     p.add_argument("--pas-hybride", type=int)
     p.add_argument("--force", type=float)
     p.add_argument("--graines", type=int, help="répétitions (1 sur val, 3 sur test)")
+    p.add_argument("--essais", type=lire_essais, help="val : essais précis, par exemple diffusion:100,hybride:15:0.1")
+    p.add_argument("--nom", help="nom des fichiers de résultats (par défaut : val ou test)")
     p.add_argument("--limite", type=int, help="nombre d'images, pour un essai rapide")
     p.add_argument("--iterations-juges", type=int, default=3000)
     a = p.parse_args()
@@ -95,35 +118,42 @@ def main():
     if a.partie == "test":
         essais = [("cgan", {}), ("diffusion", dict(pas=a.pas_diffusion)),
                   ("hybride", dict(pas=a.pas_hybride, force=a.force))]
+    elif a.essais:
+        essais = a.essais
     else:
         essais = [("cgan", {})] + [("diffusion", dict(pas=k)) for k in (10, 25, 50)]
         essais += [("hybride", dict(pas=k, force=f)) for f in (0.2, 0.4, 0.6, 0.8) for k in (5, 15)]
     repetitions = a.graines or (3 if a.partie == "test" else 1)
+    nom = (a.nom or a.partie) + ("_essai" if a.limite else "")
+    tableau = Tableau(a.sortie / f"{nom}.csv")
 
-    lignes, grille, montre = [], [d["x"], d["ref"]], torch.arange(min(12, len(d["x"])))
-    def noter(methode, r, mesures, ms, k):
-        l = dict(methode=methode, pas=r.get("pas", ""), force=r.get("force", ""), graine=k)
-        l |= {c: round(v, 4) for c, v in mesures.items()} | dict(ms_par_image=round(ms, 3) if ms else "")
-        lignes.append(l)
-        print(l, flush=True)
+    def cle(methode, r, k):
+        return dict(methode=methode, pas=r.get("pas", ""), force=r.get("force", ""), graine=k)
 
-    noter("propre", {}, mesurer(d, d["x"], d["x"], js, inception, f_ref), None, 0)
-    noter("simulateur", {}, mesurer(d, d["sim"], d["ref"], js, inception, f_ref), None, 0)
+    def noter(methode, r, k, mesures, ms=None):
+        tableau.ajouter(cle(methode, r, k) | {c: round(v, 4) for c, v in mesures.items()}
+                        | dict(ms_par_image=round(ms, 3) if ms else ""))
+
+    if not tableau.contient(**cle("propre", {}, 0)):
+        noter("propre", {}, 0, mesurer(d, d["x"], d["x"], js, inception, f_ref))
+    if not tableau.contient(**cle("simulateur", {}, 0)):
+        noter("simulateur", {}, 0, mesurer(d, d["sim"], d["ref"], js, inception, f_ref))
     for methode, r in essais:
+        if all(tableau.contient(**cle(methode, r, k)) for k in range(repetitions)):
+            continue
         # Au moins deux tirages : la diversité compare un tirage au suivant.
         tirages = [modeles.generer(methode, d["x"], d["y"], d["n"], graine=k, **r)
                    for k in range(max(2, repetitions))]
         for k, (image, ms) in enumerate(tirages[:repetitions]):
-            autre = tirages[(k + 1) % len(tirages)][0]
-            noter(methode, r, mesurer(d, image, autre, js, inception, f_ref), ms, k)
-        grille.append(tirages[0][0])
-    nom = f"{a.partie}_essai" if a.limite else a.partie
-    with open(a.sortie / f"{nom}.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, lignes[0])
-        w.writeheader()
-        w.writerows(lignes)
-    save_image(torch.cat([g[montre] for g in grille]).float() / 255, a.sortie / f"{nom}.png", nrow=len(montre))
-    print("Résultats :", a.sortie / f"{nom}.csv")
+            if not tableau.contient(**cle(methode, r, k)):
+                autre = tirages[(k + 1) % len(tirages)][0]
+                noter(methode, r, k, mesurer(d, image, autre, js, inception, f_ref), ms)
+
+    j = exemples(d)
+    grille = [d["x"][j], d["ref"][j]]
+    grille += [modeles.generer(m, d["x"][j], d["y"][j], d["n"][j], **r)[0] for m, r in essais]
+    save_image(torch.cat(grille).float() / 255, a.sortie / f"{nom}.png", nrow=len(j))
+    print("Résultats :", tableau.fichier)
 
 
 if __name__ == "__main__":

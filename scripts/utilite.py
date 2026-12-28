@@ -20,6 +20,7 @@ from evaluer import vers_torch
 from panneaux.classes import NB_CLASSES
 from panneaux.generation import METHODES, Modeles
 from panneaux.juges import entrainer, lots, predire
+from panneaux.mesures import Tableau
 from panneaux.paires import fabriquer
 
 
@@ -68,17 +69,21 @@ def main():
     xp, yp = vers_torch(x), torch.from_numpy(y)
     modeles = Modeles(a.modeles, appareil)
     print("Itérations d'entraînement :", modeles.iterations, flush=True)
-    # « aucune » ajoute les mêmes photos, mais propres : le nombre d'images reste égal.
-    ajouts = {"aucune": xp[j], "simulateur": vers_torch(sim)}
     reglages = dict(cgan={}, diffusion=dict(pas=a.pas_diffusion),
                     hybride=dict(pas=a.pas_hybride, force=a.force))
-    for m in METHODES:
-        ajouts[m], _ = modeles.generer(m, xp[j], yp[j], torch.from_numpy(niveaux), graine=5, **reglages[m])
-
-    lignes = []
-    for source, images in ajouts.items():
+    tableau = Tableau(a.sortie / ("utilite_essai.csv" if a.limite else "utilite.csv"))
+    for source in ("aucune", "simulateur", *METHODES):
+        graines = [g for g in range(a.graines) if not tableau.contient(source=source, graine=g)]
+        if not graines:
+            continue
+        if source == "aucune":  # les mêmes photos, mais propres : le nombre d'images reste égal
+            images = xp[j]
+        elif source == "simulateur":
+            images = vers_torch(sim)
+        else:
+            images, _ = modeles.generer(source, xp[j], yp[j], torch.from_numpy(niveaux), graine=5, **reglages[source])
         ex, ey = torch.cat([xp, images]).to(appareil), torch.cat([yp, yp[j]]).to(appareil)
-        for g in range(a.graines):
+        for g in graines:
             m = entrainer(NB_CLASSES, lots(ex, ey, appareil), appareil, a.iterations, graine=g)
             l = dict(source=source, graine=g)
             for nom, (tx, ty) in tests.items():
@@ -88,14 +93,8 @@ def main():
                     juste, confiance = (np.bincount(panneau, v) / np.bincount(panneau) for v in (juste, confiance))
                 l[nom] = round(100 * float(juste.mean()), 3)
                 l[nom + "_confiance"] = round(100 * float(confiance.mean()), 3)
-            lignes.append(l)
-            print(l, flush=True)
-    nom = "utilite_essai" if a.limite else "utilite"
-    with open(a.sortie / f"{nom}.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, lignes[0])
-        w.writeheader()
-        w.writerows(lignes)
-    print("Résultats :", a.sortie / f"{nom}.csv")
+            tableau.ajouter(l)
+    print("Résultats :", tableau.fichier)
 
 
 if __name__ == "__main__":

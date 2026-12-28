@@ -80,6 +80,21 @@ Les réglages sont choisis sur la validation ; le test ne sert qu'aux résultats
 | Temps par image | Quel est le coût de chaque modèle ? |
 | Utilité | Un classifieur entraîné avec ces images reconnaît-il mieux les panneaux usés ? |
 
+### Premiers résultats, sur la validation
+
+| Modèle | FID | Classe reconnue | Temps par image |
+|---|---:|---:|---:|
+| Panneau laissé propre | 43,6 | 99,8 % | |
+| CGAN | 15,6 | 98,6 % | 1 ms |
+| Diffusion, 50 étapes | 6,2 | 99,0 % | 104 ms |
+| Hybride, 15 étapes | 6,1 | 98,8 % | 32 ms |
+| Simulateur (meilleur score possible) | 4,1 | 98,7 % | |
+
+L'hybride atteint le FID de la diffusion en environ trois fois moins de temps. Ces chiffres viennent
+d'un seul tirage et ont servi à choisir les réglages : les résultats finaux seront ceux du test.
+
+![Qualité et temps de calcul](figures/compromis.png)
+
 ## Auteurs
 
 Ouassim Derja et Badreddine Benhila
