@@ -2,7 +2,7 @@
 
 On entraîne le même classifieur, avec le même nombre d'images et d'itérations, en changeant
 seulement la source des panneaux usés. On le teste sur des panneaux propres, usés simulés et,
-si data/uses_reels.csv existe (colonnes : indice, use), sur de vrais panneaux usés du test.
+si data/uses_reels.csv existe (colonnes : indice, use, panneau), sur de vrais panneaux usés du test.
 
     python scripts/utilite.py --pas-diffusion 50 --pas-hybride 15 --force 0.5
 """
@@ -52,9 +52,11 @@ def main():
              "use_simule": (vers_torch(fabriquer(xt[choix], yt[choix], bt[choix], graine=12)[0]), yt[choix])}
     if a.reels.exists():
         with open(a.reels) as f:
-            vrais = np.array([int(l["indice"]) for l in csv.DictReader(f) if l["use"] == "1"], dtype=int)
+            reels = [l for l in csv.DictReader(f) if l["use"] == "1"]
+        vrais = np.array([int(l["indice"]) for l in reels], dtype=int)
+        panneau = np.unique([l["panneau"] for l in reels], return_inverse=True)[1]
         tests["use_reel"] = (vers_torch(xt[vrais]), yt[vrais])
-        print(len(vrais), "panneaux réellement usés")
+        print(f"{len(np.unique(panneau))} panneaux réellement usés, {len(vrais)} photos")
     else:
         print("Pas encore d'annotations réelles :", a.reels)
 
@@ -76,6 +78,8 @@ def main():
             l = dict(source=source, graine=g)
             for nom, (tx, ty) in tests.items():
                 juste = predire(m, tx).argmax(1).cpu().numpy() == ty
+                if nom == "use_reel":  # chaque panneau compte autant, quel que soit son nombre de photos
+                    juste = np.bincount(panneau, juste) / np.bincount(panneau)
                 l[nom] = round(100 * float(juste.mean()), 3)
             lignes.append(l)
             print(l, flush=True)

@@ -92,7 +92,7 @@ qu'imiter la simulation.
 | GTSRB, validation | 5 849 images | Choix des réglages |
 | GTSRB, test | 12 630 images | Résultats finaux uniquement |
 | Panneaux abîmés repérés dans GTSRB | À annoter | Test réel, puis affinage si possible |
-| Photos prises au Maroc | Environ 50 | Test final uniquement |
+| Photos prises au Maroc | Au moins 40 panneaux différents | Test final uniquement |
 
 - La validation est séparée par panneau physique, car GTSRB contient une trentaine de photos de chacun.
 - Une même image ne sert jamais à la fois à l'entraînement et au test.
