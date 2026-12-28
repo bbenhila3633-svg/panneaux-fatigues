@@ -8,6 +8,9 @@ usés à partir de vraies photos, pour aider les conducteurs à s'entraîner à 
 
 ![Niveaux d'usure](figures/usure_niveaux.png)
 
+Les objectifs, les exigences et le calendrier sont dans le
+[cahier des charges](docs/cahier_des_charges.md).
+
 ## Avancement
 
 - [x] Préparation des données GTSRB
