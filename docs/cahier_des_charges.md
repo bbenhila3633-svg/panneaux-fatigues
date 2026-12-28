@@ -101,12 +101,11 @@ qu'imiter la simulation.
 ## 7. Critères de réussite
 
 Le projet est réussi si la question de recherche reçoit une réponse chiffrée, même si l'hybride
-n'est pas le meilleur. Les cibles ci-dessous sont des propositions, à valider par l'équipe avant
-l'évaluation finale.
+n'est pas le meilleur. Les cibles ci-dessous sont fixées le 28 décembre 2026, avant tout résultat.
 
-| Critère | Mesure | Cible proposée |
+| Critère | Mesure | Cible |
 | --- | --- | --- |
-| Réalisme | FID et KID | Meilleurs que ceux du panneau laissé propre |
+| Réalisme | FID et KID | Meilleurs que ceux du panneau laissé propre ; FID de l'hybride au plus 10 % au-dessus de la diffusion |
 | Sens conservé | Classe reconnue par un classifieur indépendant | Au plus 5 points sous l'usure simulée |
 | Contrôle | Erreur sur les niveaux d'usure | Au plus 1,5 fois celle de l'usure simulée |
 | Diversité | Écart entre deux tirages | Au moins la moitié de celui de l'usure simulée |
@@ -160,11 +159,3 @@ servent à le vérifier.
 | Annotations subjectives | Mesures biaisées | Double annotation et calcul de l'accord |
 
 **Outils :** Python, PyTorch, Google Colab (GPU Tesla T4), GitHub et Overleaf.
-
-## 10. Points à confirmer avec le professeur
-
-- [ ] Nombre de pages et mode de remise du rapport
-- [ ] Durée et date de la présentation
-- [ ] Critères de notation
-- [ ] Identifiant GitHub pour partager le code
-- [ ] Règles sur l'usage et la déclaration des outils d'IA
