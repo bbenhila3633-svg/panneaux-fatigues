@@ -158,4 +158,4 @@ servent à le vérifier.
 | Trop peu de vrais panneaux usés | Conclusion fragile | Photos au Maroc et effectif indiqué dans le rapport |
 | Annotations subjectives | Mesures biaisées | Double annotation et calcul de l'accord |
 
-**Outils :** Python, PyTorch, Google Colab (GPU Tesla T4), GitHub et Overleaf.
+**Outils :** Python, PyTorch, Google Colab (GPU Tesla T4 et NVIDIA L4), GitHub et Overleaf.

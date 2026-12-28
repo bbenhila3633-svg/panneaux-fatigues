@@ -16,7 +16,7 @@ Les objectifs, les exigences et le calendrier sont dans le
 - [x] Préparation des données GTSRB
 - [x] Simulation paramétrée de l'usure
 - [x] Code du CGAN, de la diffusion et du modèle hybride
-- [ ] Entraînement sur GPU (en cours : CGAN 14 173 itérations, diffusion 32 795 sur 40 000)
+- [x] Entraînement sur GPU (CGAN : 36 019 itérations, diffusion : 40 000)
 - [x] Code de l'évaluation
 - [ ] Résultats et comparaison
 - [ ] Quiz de démonstration
@@ -53,8 +53,9 @@ python -m pytest -q
 
 ## Entraînement
 
-Le notebook [entrainement.ipynb](notebooks/entrainement.ipynb) entraîne les modèles sur un GPU
-Tesla T4 ([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/entrainement.ipynb)).
+Le notebook [entrainement.ipynb](notebooks/entrainement.ipynb) entraîne les modèles sur GPU
+(Tesla T4, puis NVIDIA L4 à partir de 14 173 itérations pour le CGAN et de 32 795 pour la
+diffusion ; [version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/entrainement.ipynb)).
 Les choix techniques sont expliqués dans [docs/methode.md](docs/methode.md).
 
 Courbes d'apprentissage (journaux dans `resultats/entrainement/`, tracés par
