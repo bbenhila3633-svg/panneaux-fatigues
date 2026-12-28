@@ -1,8 +1,9 @@
 """Les images générées aident-elles à reconnaître des panneaux usés ?
 
 On entraîne le même classifieur, avec le même nombre d'images et d'itérations, en changeant
-seulement la source des panneaux usés. On le teste sur des panneaux propres, usés simulés et,
-si data/uses_reels.csv existe (colonnes : indice, use, panneau), sur de vrais panneaux usés du test.
+seulement la source des panneaux usés. On le teste sur des panneaux propres, usés simulés et
+réellement usés (annotations/panneaux_uses.csv, voir annotations/README.md). Les panneaux
+réellement usés de la partie « train » de GTSRB sont retirés de l'entraînement du classifieur.
 
     python scripts/utilite.py --pas-diffusion 50 --pas-hybride 15 --force 0.5
 """
@@ -25,7 +26,7 @@ from panneaux.paires import fabriquer
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--donnees", default="data/gtsrb64.npz")
-    p.add_argument("--reels", type=Path, default=Path("data/uses_reels.csv"))
+    p.add_argument("--reels", type=Path, default=Path("annotations/panneaux_uses.csv"))
     p.add_argument("--modeles", type=Path, default=Path("checkpoints"))
     p.add_argument("--sortie", type=Path, default=Path("resultats"))
     p.add_argument("--pas-diffusion", type=int, required=True)
@@ -40,25 +41,29 @@ def main():
     a.sortie.mkdir(parents=True, exist_ok=True)
 
     with np.load(a.donnees) as d:
-        garde = np.flatnonzero(~d["val"])
+        with open(a.reels) as f:
+            reels = list(csv.DictReader(f))
+        indices = {k: np.array([int(l["indice"]) for l in reels if l["partie"] == k], dtype=int)
+                   for k in ("test", "train")}
+        piste = d["y_train"] * 10_000 + d["piste_train"]
+        retires = np.isin(piste, piste[indices["train"]])  # toutes les photos de ces panneaux
+        garde = np.flatnonzero(~d["val"] & ~retires)
         if a.limite:
             garde = np.random.default_rng(0).permutation(garde)[:a.limite]
         x, y, b = (d[k][garde] for k in ("x_train", "y_train", "boite_train"))
         xt, yt, bt = d["x_test"], d["y_test"], d["boite_test"]
+        xr = np.concatenate([xt[indices["test"]], d["x_train"][indices["train"]]])
+        yr = np.concatenate([yt[indices["test"]], d["y_train"][indices["train"]]])
+    noms = [l["panneau"] for k in ("test", "train") for l in reels if l["partie"] == k]
+    panneau = np.unique(noms, return_inverse=True)[1]
+    print(f"{panneau.max() + 1} panneaux réellement usés, {len(yr)} photos ; "
+          f"{retires.sum()} photos retirées de l'entraînement", flush=True)
     j = np.random.default_rng(3).permutation(len(x))[:a.nombre]
     sim, niveaux, _ = fabriquer(x[j], y[j], b[j], graine=11)
     choix = np.random.default_rng(0).permutation(len(xt))[:a.limite]
     tests = {"propre": (vers_torch(xt[choix]), yt[choix]),
              "use_simule": (vers_torch(fabriquer(xt[choix], yt[choix], bt[choix], graine=12)[0]), yt[choix])}
-    if a.reels.exists():
-        with open(a.reels) as f:
-            reels = [l for l in csv.DictReader(f) if l["use"] == "1"]
-        vrais = np.array([int(l["indice"]) for l in reels], dtype=int)
-        panneau = np.unique([l["panneau"] for l in reels], return_inverse=True)[1]
-        tests["use_reel"] = (vers_torch(xt[vrais]), yt[vrais])
-        print(f"{len(np.unique(panneau))} panneaux réellement usés, {len(vrais)} photos")
-    else:
-        print("Pas encore d'annotations réelles :", a.reels)
+    tests["use_reel"] = (vers_torch(xr), yr)
 
     xp, yp = vers_torch(x), torch.from_numpy(y)
     modeles = Modeles(a.modeles, appareil)
@@ -77,10 +82,12 @@ def main():
             m = entrainer(NB_CLASSES, lots(ex, ey, appareil), appareil, a.iterations, graine=g)
             l = dict(source=source, graine=g)
             for nom, (tx, ty) in tests.items():
-                juste = predire(m, tx).argmax(1).cpu().numpy() == ty
+                p = predire(m, tx).softmax(1).cpu().numpy()
+                juste, confiance = p.argmax(1) == ty, p[np.arange(len(ty)), ty]
                 if nom == "use_reel":  # chaque panneau compte autant, quel que soit son nombre de photos
-                    juste = np.bincount(panneau, juste) / np.bincount(panneau)
+                    juste, confiance = (np.bincount(panneau, v) / np.bincount(panneau) for v in (juste, confiance))
                 l[nom] = round(100 * float(juste.mean()), 3)
+                l[nom + "_confiance"] = round(100 * float(confiance.mean()), 3)
             lignes.append(l)
             print(l, flush=True)
     nom = "utilite_essai" if a.limite else "utilite"

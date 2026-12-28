@@ -68,7 +68,8 @@ def fusionner(a, b, dossier, candidats=None):
 
     Entraînement : l'avis donné sur un panneau vaut pour toutes ses photos. Test : chaque photo
     reçoit son propre numéro dans la colonne « panneau » ; donner le même numéro, à la main, aux
-    photos d'un même panneau, pour que chacun compte une seule fois dans l'évaluation.
+    photos d'un même panneau, pour que chacun compte une seule fois dans l'évaluation. Le fichier
+    vérifié est annotations/panneaux_uses.csv.
     """
     photos = {}
     if candidats:
