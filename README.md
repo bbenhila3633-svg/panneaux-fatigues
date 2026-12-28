@@ -18,6 +18,7 @@ Les objectifs, les exigences et le calendrier sont dans le
 - [x] Code du CGAN, de la diffusion et du modèle hybride
 - [x] Entraînement sur GPU (CGAN : 36 019 itérations, diffusion : 40 000)
 - [x] Évaluation et comparaison
+- [ ] Ablation (en cours)
 - [ ] Quiz de démonstration
 - [ ] Rapport
 
@@ -96,6 +97,9 @@ Les réglages sont choisis sur la validation ; le test ne sert qu'aux résultats
   mais **aucun gain n'est démontré sur 43 panneaux réellement usés**.
 
 Tableaux complets, limites et critères : [docs/resultats.md](docs/resultats.md).
+
+Le notebook [ablation.ipynb](notebooks/ablation.ipynb) mesure l'effet de nos choix techniques
+([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/ablation.ipynb)).
 
 ## Auteurs
 

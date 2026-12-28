@@ -12,12 +12,13 @@ METHODES = ("cgan", "diffusion", "hybride")
 
 
 class Modeles:
-    def __init__(self, dossier, appareil):
+    def __init__(self, dossier, appareil, cgan=None, diffusion=None):
+        """cgan, diffusion : dossiers d'un modèle à utiliser à la place du modèle principal (ablation)."""
         self.appareil, self.iterations = appareil, {}
-        c = self._lire(Path(dossier) / "cgan" / "dernier.pt", "cgan")
+        c = self._lire(Path(cgan or Path(dossier) / "cgan") / "dernier.pt", "cgan")
         self.G = Generateur(c["config"]["base"]).to(appareil)
         self.G.load_state_dict(c["ema"])
-        d = self._lire(Path(dossier) / "diffusion" / "dernier.pt", "diffusion")
+        d = self._lire(Path(diffusion or Path(dossier) / "diffusion") / "dernier.pt", "diffusion")
         cfg = dict(d["config"])
         self.U = UNet(6, cfg.pop("base"), temps=True).to(appareil)
         self.U.load_state_dict(d["ema"])

@@ -89,6 +89,8 @@ def main():
     p.add_argument("partie", choices=("val", "test"))
     p.add_argument("--donnees", default="data/gtsrb64.npz")
     p.add_argument("--modeles", type=Path, default=Path("checkpoints"))
+    p.add_argument("--cgan", type=Path, help="ablation : dossier d'un autre CGAN")
+    p.add_argument("--diffusion", type=Path, help="ablation : dossier d'une autre diffusion")
     p.add_argument("--sortie", type=Path, default=Path("resultats"))
     p.add_argument("--pas-diffusion", type=int)
     p.add_argument("--pas-hybride", type=int)
@@ -105,7 +107,7 @@ def main():
     appareil = "cuda" if torch.cuda.is_available() else "cpu"
     a.sortie.mkdir(parents=True, exist_ok=True)
 
-    modeles = Modeles(a.modeles, appareil)
+    modeles = Modeles(a.modeles, appareil, a.cgan, a.diffusion)
     print("Itérations d'entraînement :", modeles.iterations, flush=True)
     d = preparer(a.donnees, a.partie, a.limite)
     use, niveaux, _ = fabriquer(d["jx"], d["jy"], d["jb"], graine=7)
