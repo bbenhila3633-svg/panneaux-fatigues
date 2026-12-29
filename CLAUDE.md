@@ -9,7 +9,7 @@
 - Données : GTSRB en 64x64, validation séparée par pistes. Le test ne sert qu'à l'évaluation finale.
 - Le cours sert aux notations et au vocabulaire ; les choix techniques viennent des articles.
 - Aucun résultat inventé : chaque chiffre du rapport vient d'une exécution enregistrée.
-- La présentation est faite par les étudiants ; on fournit les figures dans `figures/`.
+- La présentation (PowerPoint) et le rapport ne sont pas mis dans ce dépôt public avant la remise.
 - Commits : pas de ligne « Co-Authored-By » ni de lien de session.
 
 Tests : `python -m pytest -q`. Données : `python scripts/preparer_donnees.py`.
