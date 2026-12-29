@@ -19,7 +19,7 @@ def main():
                 lignes += list(csv.DictReader(g))
     pts = lambda m: sorted((float(l["ms_par_image"]), float(l["fid"]), l) for l in lignes if l["methode"] == m)
     plancher = next(float(l["fid"]) for l in lignes if l["methode"] == "simulateur")
-    fig, ax = plt.subplots(figsize=(7.2, 4.4), layout="constrained")
+    fig, ax = plt.subplots(figsize=(6.0, 3.9), layout="constrained")
     # Hybride : la meilleure force pour chaque nombre d'étapes.
     meilleurs = {}
     for t, f, l in pts("hybride"):
@@ -47,7 +47,7 @@ def main():
     ax.set_ylim(0, 17.5)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
     ax.set_xlabel("Temps par image, en millisecondes (échelle logarithmique)", color=DISCRET)
-    ax.set_title("FID sur la validation, plus bas = plus réaliste (chiffres : nombre d'étapes)", loc="left", fontsize=10.5, color=ENCRE)
+    ax.set_title("FID, plus bas = plus réaliste (chiffres : étapes)", loc="left", fontsize=10.5, color=ENCRE)
     ax.grid(axis="y", color="#e1e0d9", lw=.8)
     ax.set_axisbelow(True)
     ax.tick_params(length=0, colors=DISCRET, which="both")

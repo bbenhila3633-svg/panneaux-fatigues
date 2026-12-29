@@ -51,9 +51,9 @@ def enregistrer(fig, nom):
 
 def main():
     c, d = lire("cgan"), lire("diffusion")
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), layout="constrained")
-    tracer(axes[0], c["iteration"], [(c["l1"], BLEU, None, True)], "Écart L1 avec l'usure de référence")
-    tracer(axes[1], c["iteration"], [(c["niveaux_faux"], BLEU, None, True)], "Erreur sur les niveaux d'usure (MSE)")
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.7), layout="constrained")
+    tracer(axes[0], c["iteration"], [(c["l1"], BLEU, None, True)], "Écart L1 avec la cible")
+    tracer(axes[1], c["iteration"], [(c["niveaux_faux"], BLEU, None, True)], "Erreur sur les niveaux")
     tracer(axes[2], c["iteration"], [(c["diversite"], BLEU, "CGAN", True),
                                      (c["diversite_attendue"], ORANGE, "attendue", True)],
            "Écart entre deux tirages")
@@ -61,10 +61,10 @@ def main():
         ax.set_ylim(0, 1.08 * ax.get_ylim()[1])
     enregistrer(fig, "courbes_cgan.png")
 
-    fig, ax = plt.subplots(figsize=(6.2, 3.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(5.0, 2.9), layout="constrained")
     tracer(ax, d["iteration"], [(d["perte"], BLEU, "entraînement", True),
                                 (d["perte_val"], ORANGE, "validation", False)],
-           "Erreur quadratique de la diffusion (échelle logarithmique)")
+           "Erreur de la diffusion (échelle log.)")
     ax.set_yscale("log")
     ax.set_yticks([0.01, 0.02, 0.05, 0.1, 0.2])
     ax.set_ylim(0.005, 0.25)

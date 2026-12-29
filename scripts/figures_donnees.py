@@ -1,4 +1,5 @@
 """Figures sur les données et l'usure simulée (dossier figures/)."""
+import csv
 import sys
 from pathlib import Path
 
@@ -75,18 +76,31 @@ def exemples_uses(d):
 
 
 def repartition(d):
+    """Classes triées ; seules la plus fréquente et l'une des plus rares sont nommées, pour rester lisible."""
     n = np.bincount(d["y_train"], minlength=NB_CLASSES)
-    ordre = np.argsort(n)
-    fig, ax = plt.subplots(figsize=(7, 8.5))
+    ordre = np.argsort(n, kind="stable")
+    fig, ax = plt.subplots(figsize=(4.0, 4.2), layout="constrained")
     ax.barh(range(NB_CLASSES), n[ordre], color=BLEU, height=.7)
-    ax.set_yticks(range(NB_CLASSES), [NOMS[c] for c in ordre], fontsize=8)
-    ax.set_ylim(-.7, NB_CLASSES - .3)
-    ax.set_xlabel("Images d'entraînement et de validation")
+    bouts = (0, NB_CLASSES - 1)
+    ax.set_yticks(bouts, [f"{NOMS[ordre[p]]}\n({n[ordre[p]]} images)" for p in bouts], color=ENCRE)
+    ax.text(-90, NB_CLASSES / 2, "43 classes, triées", rotation=90, ha="right", va="center", color=DISCRET)
+    ax.set_ylim(-1.5, NB_CLASSES + .5)
+    ax.set_xlabel("Images par classe")
     ax.grid(axis="x", color="#e1e0d9", lw=.8); ax.set_axisbelow(True)
     ax.spines[["top", "right", "left"]].set_visible(False); ax.tick_params(length=0)
-    for p in (0, NB_CLASSES - 1):
-        ax.text(n[ordre[p]] + 20, p, str(n[ordre[p]]), va="center", fontsize=8)
     enregistrer(fig, "repartition_classes.png")
+
+
+def vrais_uses(d):
+    """Quelques panneaux jugés réellement usés par les deux annotateurs."""
+    choix = (1979, 16859, 23879, 37558, 38458, 26459, 13315, 31079)
+    with open("annotations/panneaux_uses.csv") as f:
+        retenus = {int(l["indice"]) for l in csv.DictReader(f) if l["partie"] == "train"}
+    assert retenus.issuperset(choix)
+    fig, axes = plt.subplots(1, len(choix), figsize=(10, 1.4), gridspec_kw=dict(wspace=.05))
+    for ax, i in zip(axes, choix):
+        montrer(ax, d["x_train"][i])
+    enregistrer(fig, "vrais_uses.png")
 
 
 if __name__ == "__main__":
@@ -94,4 +108,4 @@ if __name__ == "__main__":
     # Tout charger une fois : un .npz relit le disque à chaque accès.
     with np.load("data/gtsrb64.npz") as f:
         d = {k: f[k] for k in ("x_train", "y_train", "boite_train", "cote_train")}
-    niveaux_usure(d); exemples_uses(d); repartition(d)
+    niveaux_usure(d); exemples_uses(d); repartition(d); vrais_uses(d)

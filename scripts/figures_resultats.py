@@ -37,9 +37,9 @@ def utilite():
                 d[m][l["source"]].append(float(l[m]))
     noms = dict(aucune="Aucun panneau usé", simulateur="Simulateur", cgan="CGAN",
                 diffusion="Diffusion", hybride="Hybride")
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.3), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.0), sharey=True, layout="constrained")
     for ax, m, titre in zip(axes, ("use_simule", "use_reel"),
-                            ("Usure simulée (12 630 photos)", "Usure réelle (43 panneaux)")):
+                            ("Usure simulée (12 630)", "Usure réelle (43)")):
         for y, s in enumerate(noms):
             v = d[m][s]
             ax.plot(v, [y] * len(v), "o", color=BLEU, ms=7, alpha=.45, markeredgewidth=0)
@@ -50,6 +50,7 @@ def utilite():
         ax.set_title(titre, loc="left", fontsize=10.5, color=ENCRE)
         ax.set_xlabel("Panneaux bien reconnus", color=DISCRET)
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g} %"))
+        ax.set_xticks(range(88, 101, 4))
         ax.grid(axis="x", color="#e1e0d9", lw=.8)
         ax.set_axisbelow(True)
         ax.tick_params(length=0, colors=DISCRET)
