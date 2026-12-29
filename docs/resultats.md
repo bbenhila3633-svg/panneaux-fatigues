@@ -53,6 +53,37 @@ ajoutés à l'entraînement. Trois entraînements par ligne.
 **Explications possibles, non vérifiées :** le classifieur sans panneaux usés est déjà à 95 % ; et beaucoup
 de ces panneaux portent des autocollants ou des graffitis, que le simulateur ne reproduit pas.
 
+## Ablation
+
+On change un choix d'entraînement, on réentraîne avec le même nombre d'itérations, puis on mesure sur la
+**validation** (un entraînement et un tirage par ligne). Hybride : 15 étapes, force 0,3.
+
+| Modèle | Variante | FID | Diversité | Erreur niveaux | Fond modifié |
+|---|---|---:|---:|---:|---:|
+| CGAN | **complet** | 15,64 | **3,40** | 0,042 | 0,33 |
+| CGAN | sans perte de diversité | **9,80** | 0,46 | 0,037 | 0,04 |
+| Hybride | **complet** | **6,01** | **3,17** | 0,035 | 0,07 |
+| Hybride | CGAN sans perte de diversité | 6,49 | 1,54 | 0,036 | 0,06 |
+| Diffusion, 50 étapes | **cible `v`, planning cosinus** | **6,15** | 3,55 | 0,038 | 0,08 |
+| Diffusion, 50 étapes | cible `eps`, planning linéaire (DDPM) | 36,85 | 4,85 | 0,105 | 1,10 |
+| Hybride | diffusion `eps`, planning linéaire | 7,77 | 3,28 | 0,041 | 0,19 |
+
+Diversité du simulateur : 3,72. Images : `resultats/ablation_*.png` (de haut en bas : propre, simulateur,
+modèle seul, hybride).
+
+**Lecture**
+
+- **La perte de diversité évite le *mode collapse*.** Sans elle, deux tirages du CGAN donnent presque la
+  même usure (0,46 contre 3,40).
+- **Elle a un prix :** le CGAN seul a un moins bon FID avec elle (15,64 contre 9,80). Le FID compare des ensembles
+  d'images ; il ne voit pas que deux tirages du même panneau se ressemblent.
+- **L'hybride corrige ce défaut :** avec la perte de diversité, il est meilleur sur le FID et sur la diversité.
+- **Les choix d'origine de DDPM marchent beaucoup moins bien ici** (36,85 contre 6,15) : il reste du bruit
+  sur certaines images. La diversité de 4,85 vient sans doute de ce bruit, pas d'usures plus variées.
+
+**Limites :** la cible et le planning changent ensemble, on ne sait donc pas lequel compte le plus. La force
+0,3 a été choisie pour le modèle principal. Un seul entraînement par variante.
+
 ## Critères fixés le 28 décembre, avant tout résultat
 
 | Critère | Cible | Résultat | Atteint |

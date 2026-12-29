@@ -18,7 +18,7 @@ Les objectifs, les exigences et le calendrier sont dans le
 - [x] Code du CGAN, de la diffusion et du modèle hybride
 - [x] Entraînement sur GPU (CGAN : 36 019 itérations, diffusion : 40 000)
 - [x] Évaluation et comparaison
-- [ ] Ablation (en cours)
+- [x] Ablation
 - [x] Quiz de démonstration
 - [ ] Rapport
 
@@ -99,7 +99,10 @@ Les réglages sont choisis sur la validation ; le test ne sert qu'aux résultats
 Tableaux complets, limites et critères : [docs/resultats.md](docs/resultats.md).
 
 Le notebook [ablation.ipynb](notebooks/ablation.ipynb) mesure l'effet de nos choix techniques
-([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/ablation.ipynb)).
+([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/ablation.ipynb)) :
+
+- sans la perte de diversité, le CGAN produit presque toujours la même usure (diversité de 0,46 au lieu de 3,40) ;
+- avec les choix d'origine de DDPM, le FID de la diffusion passe de 6,2 à 36,9 sur la validation.
 
 ## Quiz
 
