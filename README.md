@@ -19,7 +19,7 @@ Les objectifs, les exigences et le calendrier sont dans le
 - [x] Entraînement sur GPU (CGAN : 36 019 itérations, diffusion : 40 000)
 - [x] Évaluation et comparaison
 - [ ] Ablation (en cours)
-- [ ] Quiz de démonstration
+- [x] Quiz de démonstration
 - [ ] Rapport
 
 ## Données
@@ -103,11 +103,12 @@ Le notebook [ablation.ipynb](notebooks/ablation.ipynb) mesure l'effet de nos cho
 
 ## Quiz
 
-`quiz/modele.html` et `scripts/creer_quiz.py` produisent une page autonome, utilisable sans connexion :
-10 panneaux de plus en plus usés, générés par le modèle hybride. Le notebook
-[quiz.ipynb](notebooks/quiz.ipynb) la crée
+Télécharger [quiz/quiz.html](quiz/quiz.html) et l'ouvrir dans un navigateur, sans connexion : 10 panneaux
+de plus en plus usés, générés par le modèle hybride. Le notebook [quiz.ipynb](notebooks/quiz.ipynb) crée cette page
 ([version Colab](https://colab.research.google.com/github/bbenhila3633-svg/panneaux-fatigues/blob/main/notebooks/quiz.ipynb)).
 Les réponses s'exportent en CSV, sans nom ni donnée personnelle.
+
+![Usure croissante générée par le modèle hybride](figures/progression.png)
 
 ## Auteurs
 

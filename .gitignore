@@ -6,4 +6,3 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 resultats/*_essai*
-quiz/quiz.html
