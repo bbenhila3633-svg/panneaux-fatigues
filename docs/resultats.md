@@ -14,7 +14,8 @@ test de GTSRB (12 630 images), avec trois tirages par modèle. GPU : NVIDIA L4.
 | Simulateur (référence) | 1,91 | -0,04 | 98,0 % | 0,035 | 3,86 | 0 | |
 
 FID, KID, erreur et fond modifié : plus bas = mieux. Diversité et fond modifié sont des écarts moyens
-de pixels, en pourcentage. ± : écart-type sur trois tirages.
+de pixels, en pourcentage. ± : écart-type sur trois tirages. Le temps est une moyenne par image, avec des
+lots de 128 images : une image générée seule prend plus de temps.
 
 ![Comparaison des modèles](../figures/comparaison.png)
 ![Qualité et temps de calcul](../figures/compromis.png)

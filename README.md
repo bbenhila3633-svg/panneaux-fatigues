@@ -77,7 +77,7 @@ Les réglages sont choisis sur la validation ; le test ne sert qu'aux résultats
 | Erreur sur les niveaux | L'usure demandée est-elle respectée ? |
 | Diversité | Deux tirages donnent-ils deux usures différentes ? |
 | Fond modifié | Le modèle touche-t-il à ce qui n'est pas le panneau ? |
-| Temps par image | Quel est le coût de chaque modèle ? |
+| Temps par image (lots de 128) | Quel est le coût de chaque modèle ? |
 | Utilité | Un classifieur entraîné avec ces images reconnaît-il mieux les panneaux usés ? |
 
 ## Résultats sur le test
