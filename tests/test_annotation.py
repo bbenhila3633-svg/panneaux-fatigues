@@ -40,3 +40,19 @@ def test_limite_des_doublons():
     base = rng.integers(0, 200, (3, 16, 16, 3)).repeat(4, 1).repeat(4, 2).astype(float)
     x = base[[0, 0, 1, 0, 2, 0]] + rng.normal(0, 5, (6, 64, 64, 3))
     assert varier(x, np.ones(6, int), maxi=2) == [0, 1, 2, 4]
+
+
+def test_fusion_des_photos_web(tmp_path):
+    a = tmp_path / "a.csv"
+    a.write_text("partie,indice,use\nweb,4,1\nweb,7,0\nweb,9,x\n")
+    fusionner(a, a, tmp_path)
+    lignes = [(l["indice"], l["use"]) for l in csv.DictReader(open(tmp_path / "panneaux_web.csv"))]
+    assert lignes == [("4", "1"), ("7", "0")] and not (tmp_path / "uses_reels.csv").exists()
+
+
+def test_liste_des_photos_web():
+    liste = list(csv.DictReader(open(Path(__file__).parents[1] / "annotations/photos_web.csv", encoding="utf-8")))
+    assert [int(l["indice"]) for l in liste] == list(range(len(liste)))
+    for l in liste:
+        assert 0 <= int(l["classe"]) < 43 and l["auteur"] and l["licence"] and l["source"].startswith("https://")
+        assert 0 <= float(l["x1"]) < float(l["x2"]) <= 1 and 0 <= float(l["y1"]) < float(l["y2"]) <= 1

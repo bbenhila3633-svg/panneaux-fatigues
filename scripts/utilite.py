@@ -37,6 +37,10 @@ def main():
     p.add_argument("--graines", type=int, default=3)
     p.add_argument("--iterations", type=int, default=3000)
     p.add_argument("--limite", type=int, help="nombre d'images, pour un essai rapide")
+    p.add_argument("--web", type=Path, help="photos du web (data/web64.npz) : ajoute un second test réel")
+    p.add_argument("--panneaux-web", type=Path, default=Path("annotations/panneaux_web.csv"))
+    p.add_argument("--nom", default="utilite", help="nom du tableau de résultats")
+    p.add_argument("--classifieurs", type=Path, help="dossier où garder les classifieurs entraînés")
     a = p.parse_args()
     appareil = "cuda" if torch.cuda.is_available() else "cpu"
     a.sortie.mkdir(parents=True, exist_ok=True)
@@ -65,13 +69,18 @@ def main():
     tests = {"propre": (vers_torch(xt[choix]), yt[choix]),
              "use_simule": (vers_torch(fabriquer(xt[choix], yt[choix], bt[choix], graine=12)[0]), yt[choix])}
     tests["use_reel"] = (vers_torch(xr), yr)
+    if a.web:  # un panneau par photo : chaque photo compte une fois
+        with np.load(a.web) as w, open(a.panneaux_web) as f:
+            retenus = np.isin(w["indice"], [int(l["indice"]) for l in csv.DictReader(f) if l["use"] == "1"])
+            tests["use_web"] = (vers_torch(w["x"][retenus]), w["y"][retenus])
+        print(f"{retenus.sum()} panneaux usés trouvés sur le web", flush=True)
 
     xp, yp = vers_torch(x), torch.from_numpy(y)
     modeles = Modeles(a.modeles, appareil)
     print("Itérations d'entraînement :", modeles.iterations, flush=True)
     reglages = dict(cgan={}, diffusion=dict(pas=a.pas_diffusion),
                     hybride=dict(pas=a.pas_hybride, force=a.force))
-    tableau = Tableau(a.sortie / ("utilite_essai.csv" if a.limite else "utilite.csv"))
+    tableau = Tableau(a.sortie / (a.nom + ("_essai" if a.limite else "") + ".csv"))
     for source in ("aucune", "simulateur", *METHODES):
         graines = [g for g in range(a.graines) if not tableau.contient(source=source, graine=g)]
         if not graines:
@@ -85,6 +94,9 @@ def main():
         ex, ey = torch.cat([xp, images]).to(appareil), torch.cat([yp, yp[j]]).to(appareil)
         for g in graines:
             m = entrainer(NB_CLASSES, lots(ex, ey, appareil), appareil, a.iterations, graine=g)
+            if a.classifieurs:
+                a.classifieurs.mkdir(parents=True, exist_ok=True)
+                torch.save(m.state_dict(), a.classifieurs / f"{source}_{g}.pt")
             l = dict(source=source, graine=g)
             for nom, (tx, ty) in tests.items():
                 p = predire(m, tx).softmax(1).cpu().numpy()

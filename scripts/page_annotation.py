@@ -84,7 +84,10 @@ def fusionner(a, b, dossier, candidats=None):
     hasard = sum(float((u == c).mean() * (v == c).mean()) for c in np.unique(np.concatenate([u, v])))
     kappa = 1.0 if hasard == 1 else (accord - hasard) / (1 - hasard)
     print(f"{len(communs)} photos | accord {100 * accord:.1f} % | kappa de Cohen {kappa:.2f}")
-    for partie, nom in (("test", "uses_reels.csv"), ("train", "uses_reels_train.csv")):
+    for partie, nom in (("test", "uses_reels.csv"), ("train", "uses_reels_train.csv"),
+                       ("web", "panneaux_web.csv")):
+        if all(k[0] != partie for k in communs):
+            continue
         garde = [k for k in communs if k[0] == partie and a[k] == b[k] and a[k] != "x"]
         with open(dossier / nom, "w", newline="") as f:
             w = csv.writer(f)

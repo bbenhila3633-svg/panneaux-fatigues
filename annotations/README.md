@@ -28,3 +28,24 @@ que les panneaux jugés usés par les **deux** annotateurs.
 - Autocollants et graffitis sont comptés comme de l'usure, mais notre simulation ne les reproduit pas.
 - Les 32 panneaux de la partie entraînement sont retirés de l'entraînement du classifieur. Les
   modèles génératifs, eux, les ont déjà vus comme des panneaux « propres ».
+
+# Second test : photos de Wikimedia Commons
+
+43 panneaux, c'est peu. `photos_web.csv` ajoute 62 panneaux candidats (60 photos), trouvés dans les catégories
+« rusty », « weathered » et « damaged road signs » et parmi les panneaux du Maroc. Chaque ligne donne la
+classe, le cadre, l'auteur, la licence et la page source. `scripts/photos_web.py` télécharge les photos, les
+recadre en 64x64 et crée la page d'annotation. Les photos ne sont pas dans ce dépôt.
+
+**Règles fixées le 29 décembre 2026, avant toute annotation et tout résultat**
+
+- Ces photos ne servent jamais à l'entraînement ni au choix des réglages.
+- On garde les panneaux jugés usés par les **deux** annotateurs (`panneaux_web.csv`).
+- Avec 30 panneaux ou plus, on donne le taux de reconnaissance. Avec moins, on montre seulement des exemples.
+- Le résultat est donné à part de celui des 43 panneaux de GTSRB, quel qu'il soit. Les critères du projet ne changent pas.
+
+**Limites connues d'avance**
+
+- La plupart des panneaux viennent de Tchéquie et de Pologne. Leur dessin diffère parfois de celui des panneaux allemands,
+  par exemple un fond jaune ou « km » sous le chiffre : une erreur ne vient pas toujours de l'usure.
+- Les classes ont été attribuées à l'œil. Sur les panneaux très rouillés, seule la forme permet de les reconnaître.
+- Ces photos montrent souvent des cas extrêmes : elles ne représentent pas l'usure moyenne.
