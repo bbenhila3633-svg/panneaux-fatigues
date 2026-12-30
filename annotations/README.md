@@ -43,6 +43,20 @@ recadre en 64x64 et crée la page d'annotation. Les photos ne sont pas dans ce d
 - Avec 30 panneaux ou plus, on donne le taux de reconnaissance. Avec moins, on montre seulement des exemples.
 - Le résultat est donné à part de celui des 43 panneaux de GTSRB, quel qu'il soit. Les critères du projet ne changent pas.
 
+**Résultat de l'annotation (30 décembre 2026)**
+
+| Mesure | Résultat |
+|---|---:|
+| Accord sur les 62 panneaux | 85,5 % |
+| Kappa de Cohen | 0,60 |
+| Usés selon les deux annotateurs | **43** |
+| Pas usés selon les deux | 10 |
+| Désaccords, écartés | 9 |
+
+Le minimum de 30 panneaux est atteint : on donnera donc un taux de reconnaissance. Ces 43 panneaux, un par photo, n'ont
+rien à voir avec les 43 panneaux de GTSRB : l'égalité est un hasard. Fichiers : `annotateur_web_1.csv`,
+`annotateur_web_2.csv` (réponses brutes) et `panneaux_web.csv` (accords seulement).
+
 **Limites connues d'avance**
 
 - La plupart des panneaux viennent de Tchéquie et de Pologne. Leur dessin diffère parfois de celui des panneaux allemands,
