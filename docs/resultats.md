@@ -77,7 +77,7 @@ d'un bootstrap sur les panneaux et les entraînements (`scripts/bilan_web.py`).
 - **Aucun gain démontré non plus.** Les écarts vont dans le bon sens, mais tous les intervalles contiennent zéro.
 - **Ces panneaux sont bien plus difficiles que ceux de GTSRB** (41 % contre 95 %). Les 10 panneaux du web jugés
   *pas usés* sont, eux, reconnus à 90 % : le type de photo n'explique donc pas tout.
-- **La forme aide beaucoup** (observation faite après coup) : les stops et les cédez-le-passage, seuls à avoir leur forme,
+- **La forme aide beaucoup** (observation faite après coup) : les stops et les cédez-le-passage, qui ont une forme unique,
   restent reconnus dans 85 % des cas, contre 27 % pour les autres panneaux usés.
 - Une partie des erreurs vient sans doute du dessin (fond jaune, chiffres bleus, « km »), différent de GTSRB. Ces
   données ne permettent pas de séparer cet effet de celui de l'usure.

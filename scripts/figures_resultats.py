@@ -39,7 +39,7 @@ def utilite():
                 diffusion="Diffusion", hybride="Hybride")
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.0), sharey=True, layout="constrained")
     for ax, m, titre in zip(axes, ("use_simule", "use_reel"),
-                            ("Usure simulée (12 630)", "Usure réelle (43)")):
+                            ("Usure simulée (12 630)", "Usure réelle, GTSRB (43)")):
         for y, s in enumerate(noms):
             v = d[m][s]
             ax.plot(v, [y] * len(v), "o", color=BLEU, ms=7, alpha=.45, markeredgewidth=0)
