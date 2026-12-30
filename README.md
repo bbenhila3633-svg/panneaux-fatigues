@@ -94,7 +94,7 @@ Les réglages sont choisis sur la validation ; le test ne sert qu'aux résultats
 
 - **L'hybride est aussi réaliste que la diffusion, en environ trois fois moins de temps.**
 - Entraîner un classifieur avec ces images améliore la reconnaissance de l'usure simulée (de 89 à 97 %),
-  mais **aucun gain n'est démontré sur 43 panneaux réellement usés**.
+  mais **aucun gain n'est démontré sur de vrais panneaux usés**, ni sur 43 panneaux de GTSRB, ni sur 43 panneaux trouvés sur le web.
 
 Tableaux complets, limites et critères : [docs/resultats.md](docs/resultats.md).
 

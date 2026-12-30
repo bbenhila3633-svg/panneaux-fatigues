@@ -54,6 +54,34 @@ ajoutés à l'entraînement. Trois entraînements par ligne.
 **Explications possibles, non vérifiées :** le classifieur sans panneaux usés est déjà à 95 % ; et beaucoup
 de ces panneaux portent des autocollants ou des graffitis, que le simulateur ne reproduit pas.
 
+## Second test réel : 43 panneaux trouvés sur le web
+
+Panneaux de Wikimedia Commons jugés usés par les deux annotateurs (règles fixées à l'avance, liste et sources dans
+[annotations/README.md](../annotations/README.md)). Mêmes classifieurs que ci-dessus. L'intervalle vient
+d'un bootstrap sur les panneaux et les entraînements (`scripts/bilan_web.py`).
+
+| Panneaux usés ajoutés | Panneaux reconnus | Écart avec « aucun » | Intervalle à 95 % |
+|---|---:|---:|---:|
+| Aucun | 41,1 ± 6,7 % | | |
+| Simulateur | 46,5 ± 2,3 % | + 5,4 points | de - 5,4 à + 16,3 |
+| CGAN | 48,8 ± 4,0 % | + 7,8 points | de - 4,7 à + 19,4 |
+| Diffusion | 48,1 ± 5,4 % | + 7,0 points | de - 5,4 à + 19,4 |
+| Hybride | 45,0 ± 5,9 % | + 3,9 points | de - 8,5 à + 15,5 |
+
+![Exemples de panneaux du web](../figures/web_exemples.png)
+
+*Nombre de classifieurs, sur 15, qui reconnaissent le panneau. Auteurs et licences : `annotations/photos_web.csv`.*
+
+**Lecture**
+
+- **Aucun gain démontré non plus.** Les écarts vont dans le bon sens, mais tous les intervalles contiennent zéro.
+- **Ces panneaux sont bien plus difficiles que ceux de GTSRB** (41 % contre 95 %). Les 10 panneaux du web jugés
+  *pas usés* sont, eux, reconnus à 90 % : le type de photo n'explique donc pas tout.
+- **La forme aide beaucoup** (observation faite après coup) : les stops et les cédez-le-passage, seuls à avoir leur forme,
+  restent reconnus dans 85 % des cas, contre 27 % pour les autres panneaux usés.
+- Une partie des erreurs vient sans doute du dessin (fond jaune, chiffres bleus, « km »), différent de GTSRB. Ces
+  données ne permettent pas de séparer cet effet de celui de l'usure.
+
 ## Ablation
 
 On change un choix d'entraînement, on réentraîne avec le même nombre d'itérations, puis on mesure sur la
